@@ -1,0 +1,71 @@
+
+generator client {
+provider = "prisma-client-js"
+}
+
+
+datasource db {
+provider = "postgresql"
+url = env("DATABASE_URL")
+}
+
+
+model User {
+id String @id @default(cuid())
+email String @unique
+username String @unique
+password String
+createdAt DateTime @default(now())
+memberships Membership[]
+messages Message[]
+}
+
+
+model Room {
+id String @id @default(cuid())
+name String @unique
+createdAt DateTime @default(now())
+memberships Membership[]
+messages Message[]
+}
+
+
+model Membership {
+id String @id @default(cuid())
+userId String
+roomId String
+role String @default("member")
+createdAt DateTime @default(now())
+
+
+user User @relation(fields: [userId], references: [id])
+room Room @relation(fields: [roomId], references: [id])
+
+
+@@unique([userId, roomId])
+}
+
+
+model Message {
+id String @id @default(cuid())
+roomId String
+userId String
+content String
+editedAt DateTime?
+createdAt DateTime @default(now())
+
+
+user User @relation(fields: [userId], references: [id])
+room Room @relation(fields: [roomId], references: [id])
+attachments Attachment[]
+}
+
+
+model Attachment {
+id String @id @default(cuid())
+messageId String
+url String
+type String // image/png, image/jpeg, etc
+metadata Json?
+message Message @relation(fields: [messageId], references: [id])
+}
